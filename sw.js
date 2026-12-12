@@ -1,8 +1,9 @@
 // Service Worker: macht das Spiel offline spielbar und installierbar.
 // Bei jeder Änderung an Dateien der App VERSION erhöhen, damit die Geräte
 // die neue Version laden (alte Caches werden dann gelöscht).
-var VERSION = "v24";
-var APP_CACHE = "vokalrennen-app-" + VERSION;
+var VERSION = "v25";
+var APP_PREFIX = "vokalrennen-app-";
+var APP_CACHE = APP_PREFIX + VERSION;
 var FONT_CACHE = "vokalrennen-fonts";
 var LIB_CACHE = "vokalrennen-libs";
 
@@ -40,11 +41,12 @@ self.addEventListener("install", function(event){
   );
 });
 
+// All apps share one web address and one cache storage: delete only this app's old versions.
 self.addEventListener("activate", function(event){
   var updated = false;
   var activation = caches.keys().then(function(keys){
     return Promise.all(keys.map(function(key){
-      if(key !== APP_CACHE && key !== FONT_CACHE && key !== LIB_CACHE){ updated = true; return caches.delete(key); }
+      if(key.indexOf(APP_PREFIX) === 0 && key !== APP_CACHE){ updated = true; return caches.delete(key); }
     }));
   }).then(function(){ return self.clients.claim(); });
   event.waitUntil(activation);
