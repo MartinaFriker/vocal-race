@@ -21,7 +21,7 @@ It is a web app (PWA). Once opened over HTTPS it can be added to the home screen
 
 - Before the race each of the two vowels is held for 2 seconds, or a saved profile from the vowel test page is used.
 - Opponent strength: Leicht / Mittel / Schwer. Arrow keys also steer (for testing on a computer).
-- Code: `js/kart.js`; vowel detection reuses `js/vowel-analysis.js`.
+- Code: `js/kart.js`; the 3D cars are built in `js/kart-car.js`; vowel detection reuses `js/vowel-analysis.js`.
 
 ## Vowel test page
 

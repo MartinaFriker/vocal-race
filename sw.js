@@ -1,7 +1,7 @@
 // Service Worker: macht das Spiel offline spielbar und installierbar.
 // Bei jeder Änderung an Dateien der App VERSION erhöhen, damit die Geräte
 // die neue Version laden (alte Caches werden dann gelöscht).
-var VERSION = "v25";
+var VERSION = "v26";
 var APP_PREFIX = "vokalrennen-app-";
 var APP_CACHE = APP_PREFIX + VERSION;
 var FONT_CACHE = "vokalrennen-fonts";
@@ -17,6 +17,7 @@ var APP_FILES = [
   "js/vokal-test.js",
   "kart.html",
   "js/kart.js",
+  "js/kart-car.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",

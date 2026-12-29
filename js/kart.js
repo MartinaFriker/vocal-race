@@ -1,6 +1,7 @@
 // Vokal-Kart: a kart race steered with two vowels (one for left, one for right).
 // The kart drives by itself; without a voice it goes straight.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js";
+import { carFactory } from "./kart-car.js";
 
 const VA = window.VowelAnalysis;
 const VOWELS = VA.VOWELS;
@@ -24,12 +25,12 @@ const DIFFICULTIES = [
   { key: "hard",     label: "Profi",  factor: 0.95 },
 ];
 const OPPONENTS = [
-  { name: "Blau",  color: 0x2f6fe0, helmet: 0xffffff, lane: 4.5,  start: 14, pace: 1.00 },
-  { name: "Grün",  color: 0x2fbf5a, helmet: 0xffd23f, lane: -4.5, start: 10, pace: 0.99 },
-  { name: "Gelb",  color: 0xf2c230, helmet: 0x333333, lane: 4.5,  start: 6,  pace: 0.98 },
+  { name: "Blau",  color: 0x2f6fe0, lane: 4.5,  start: 14, pace: 1.00 },
+  { name: "Grün",  color: 0x2fbf5a, lane: -4.5, start: 10, pace: 0.99 },
+  { name: "Gelb",  color: 0xf2c230, lane: 4.5,  start: 6,  pace: 0.98 },
 ];
 // Kart colour follows the car chosen on the start screen (same colours as the car cards).
-const CAR_COLORS = { audi: 0x8a9099, lambo: 0x1e3f8f, bugatti: 0x4fb3e0, ferrari: 0xd21f3c };
+const CAR_COLORS = { audi: 0x24272d, lambo: 0x1e3f8f, bugatti: 0x4fb3e0, ferrari: 0xd21f3c };
 let carKey = "ferrari";
 try { carKey = localStorage.getItem("vokalrennen_car") || carKey; } catch (e) {}
 const PLAYER_COLOR = CAR_COLORS[carKey] || CAR_COLORS.ferrari;
@@ -227,31 +228,19 @@ function distanceToTrack(pos){
 function mulberry32(a){ return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // ---------- karts ----------
-function makeKart(color, helmet){
-  const g = new THREE.Group();
-  const bodyMat = new THREE.MeshLambertMaterial({ color });
-  const dark = new THREE.MeshLambertMaterial({ color: 0x1b1d22 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.45, 2.5), bodyMat); body.position.y = 0.45; g.add(body);
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, 0.7), bodyMat); nose.position.set(0, 0.42, 1.45); g.add(nose);
-  const bumper = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.22, 0.25), dark); bumper.position.set(0, 0.3, 1.85); g.add(bumper);
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.3), dark); seat.position.set(0, 0.95, -0.55); g.add(seat);
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 0.45), new THREE.MeshLambertMaterial({ color: 0x2a2f3a })); torso.position.set(0, 1.05, -0.25); g.add(torso);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10), new THREE.MeshLambertMaterial({ color: helmet })); head.position.set(0, 1.62, -0.22); g.add(head);
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.1), dark); visor.position.set(0, 1.64, 0.1); g.add(visor);
-  const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.36, 14); wheelGeo.rotateZ(Math.PI / 2);
-  [[-0.88, 0.95], [0.88, 0.95], [-0.92, -0.9], [0.92, -0.9]].forEach(([x, z]) => {
-    const w = new THREE.Mesh(wheelGeo, dark); w.position.set(x, 0.38, z); g.add(w);
-  });
+const makeCar = carFactory(renderer);
+function makeKart(color){
+  const g = makeCar(color);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), new THREE.MeshBasicMaterial({
     color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.08; shadow.scale.set(0.8, 1.25, 1); g.add(shadow);
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.08; shadow.scale.set(0.8, 1.4, 1); g.add(shadow);
   scene.add(g);
   return g;
 }
 
-const player = { mesh: makeKart(PLAYER_COLOR, 0xffffff), pos: new THREE.Vector3(), heading: 0, speed: 0, steer: 0,
+const player = { mesh: makeKart(PLAYER_COLOR), pos: new THREE.Vector3(), heading: 0, speed: 0, steer: 0,
   idx: 0, lap: 0, progress: 0, finished: false, finishTime: 0, name: "Du", color: PLAYER_COLOR };
-const ais = OPPONENTS.map((o) => ({ ...o, mesh: makeKart(o.color, o.helmet), s: 0, offset: 0, targetOffset: 0, speed: 0,
+const ais = OPPONENTS.map((o) => ({ ...o, mesh: makeKart(o.color), s: 0, offset: 0, targetOffset: 0, speed: 0,
   finished: false, finishTime: 0, form: 1, formTarget: 1, formTimer: 0, lane0: o.lane, laneTimer: 0, avoidHold: 0, yawOff: 0 }));
 const LANES = [-4.5, 0, 4.5];
 
@@ -384,7 +373,7 @@ function update(dt){
       a.targetOffset = THREE.MathUtils.clamp(target, -ROAD_WIDTH / 2 + 1.6, ROAD_WIDTH / 2 - 1.6);
     }
     const prevOffset = a.offset;
-    a.offset += (a.targetOffset - a.offset) * Math.min(1, dt * 1.5);
+    if (state === "race") a.offset += (a.targetOffset - a.offset) * Math.min(1, dt * 1.5); // no sliding sideways on the grid
     // nose follows the actual sideways movement, smoothed (no snapping when the target changes)
     const sideways = dt > 0 ? (a.offset - prevOffset) / dt : 0;
     a.yawOff += (Math.atan2(sideways, Math.max(a.speed, 3)) - a.yawOff) * Math.min(1, dt * 6);
@@ -400,6 +389,12 @@ function update(dt){
   });
 
   placeKarts();
+  player.mesh.userData.turnWheels(player.speed * dt, -player.steer * 0.45);
+  ais.forEach((a) => {
+    // front wheels follow the bend of the road plus a lane change
+    const bend = sampleAt(a.s).tan.cross(sampleAt(a.s + 5).tan).y;
+    a.mesh.userData.turnWheels(a.speed * dt, THREE.MathUtils.clamp(bend * 1.5 + a.yawOff, -0.5, 0.5));
+  });
 }
 
 function autopilotSteer(){
