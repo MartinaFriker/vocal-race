@@ -1,11 +1,11 @@
 // Service Worker: macht das Spiel offline spielbar und installierbar.
 // Bei jeder Änderung an Dateien der App VERSION erhöhen, damit die Geräte
 // die neue Version laden (alte Caches werden dann gelöscht).
-var VERSION = "v26";
+var VERSION = "v27";
 var APP_PREFIX = "vokalrennen-app-";
 var APP_CACHE = APP_PREFIX + VERSION;
-var FONT_CACHE = "vokalrennen-fonts";
-var LIB_CACHE = "vokalrennen-libs";
+// Up to v26 fonts and the 3D library came from Google and jsDelivr, with caches of their own.
+var OLD_CACHES = ["vokalrennen-fonts", "vokalrennen-libs"];
 
 var APP_FILES = [
   "./",
@@ -18,6 +18,18 @@ var APP_FILES = [
   "kart.html",
   "js/kart.js",
   "js/kart-car.js",
+  "vendor/three/three.module.min.js",
+  "fonts/fonts.css",
+  "fonts/ibm-plex-mono-500-latin-ext.woff2",
+  "fonts/ibm-plex-mono-500-latin.woff2",
+  "fonts/ibm-plex-mono-600-latin-ext.woff2",
+  "fonts/ibm-plex-mono-600-latin.woff2",
+  "fonts/karla-latin-ext.woff2",
+  "fonts/karla-latin.woff2",
+  "fonts/rajdhani-600-latin-ext.woff2",
+  "fonts/rajdhani-600-latin.woff2",
+  "fonts/rajdhani-700-latin-ext.woff2",
+  "fonts/rajdhani-700-latin.woff2",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -47,6 +59,7 @@ self.addEventListener("activate", function(event){
   var updated = false;
   var activation = caches.keys().then(function(keys){
     return Promise.all(keys.map(function(key){
+      if(OLD_CACHES.indexOf(key) !== -1) return caches.delete(key);
       if(key.indexOf(APP_PREFIX) === 0 && key !== APP_CACHE){ updated = true; return caches.delete(key); }
     }));
   }).then(function(){ return self.clients.claim(); });
@@ -96,37 +109,6 @@ self.addEventListener("fetch", function(event){
   var request = event.request;
   if(request.method !== "GET") return;
   var url = new URL(request.url);
-
-  // Google Fonts: einmal laden, danach aus dem Cache (auch offline).
-  if(url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com"){
-    event.respondWith(
-      caches.open(FONT_CACHE).then(function(cache){
-        return cache.match(request).then(function(hit){
-          if(hit) return hit;
-          return fetch(request).then(function(res){
-            if(res.ok || res.type === "opaque"){ cache.put(request, res.clone()); }
-            return res;
-          });
-        });
-      })
-    );
-    return;
-  }
-
-  // 3D library from the CDN (pinned version): cache once for offline play.
-  if(url.hostname === "cdn.jsdelivr.net"){
-    event.respondWith(
-      caches.open(LIB_CACHE).then(function(cache){
-        return cache.match(request).then(function(hit){
-          return hit || fetch(request).then(function(res){
-            if(res.ok){ cache.put(request, res.clone()); }
-            return res;
-          });
-        });
-      })
-    );
-    return;
-  }
 
   if(url.origin !== self.location.origin) return;
 

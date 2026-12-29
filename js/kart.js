@@ -1,6 +1,6 @@
 // Vokal-Kart: a kart race steered with two vowels (one for left, one for right).
 // The kart drives by itself; without a voice it goes straight.
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js";
+import * as THREE from "../vendor/three/three.module.min.js";
 import { carFactory } from "./kart-car.js";
 
 const VA = window.VowelAnalysis;
