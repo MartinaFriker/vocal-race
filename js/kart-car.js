@@ -2,7 +2,7 @@
 // Body and cabin are lofts (cross-sections strung along the car), everything else is small parts.
 // The shapes are built once and shared by all cars; only the paint differs.
 // Axes: z = forwards, y = up, x = sideways; the car stands on y = 0.
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js";
+import * as THREE from "../vendor/three/three.module.min.js";
 
 const WHEEL_R = 0.38, ARCH_R = 0.45;
 const AXLE_REAR = -1.17, AXLE_FRONT = 1.2;
